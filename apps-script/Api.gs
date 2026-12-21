@@ -8,7 +8,7 @@
  *
  * >>> Paste your Google OAuth Client ID between the quotes below. <<<
  */
-var GOOGLE_CLIENT_ID = 'PASTE_CLIENT_ID_HERE';
+var GOOGLE_CLIENT_ID = '449505339688-qr036r2tmpl82j5eav5agd5e37h5msuk.apps.googleusercontent.com';
 
 // Only these server functions can be called from the website.
 var API_ACTIONS = ['whoami', 'getHomeData', 'getSourceStatus', 'getTasks', 'saveTask', 'setTaskStatus', 'deleteTask'];
