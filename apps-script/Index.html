@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f8fa; --panel:#ffffff; --line:#e6e8eb; --line2:#eef0f2;
+    --ink:#1f2328; --ink2:#5f6670; --ink3:#8a9099;
+    --red:#d93025; --orange:#e8710a; --green:#1e8e3e; --grey:#9aa0a6;
+    --red-bg:#fdecea; --orange-bg:#fef3e8; --green-bg:#e6f4ea; --grey-bg:#f1f3f4;
+    --radius:10px; --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  .app{display:flex;min-height:100vh}
+
+  /* Sidebar */
+  .side{width:248px;flex:0 0 248px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .brand{padding:22px 22px 18px;border-bottom:1px solid var(--line2)}
+  .brand .logo{font-weight:700;font-size:20px;letter-spacing:.06em}
+  .brand .sub{font-size:12px;color:var(--ink3);margin-top:2px}
+  .nav{padding:12px 10px;flex:1;overflow:auto}
+  .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:2px 0;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:.01em;cursor:pointer;position:relative}
+  .nav a:hover{background:var(--grey-bg);color:var(--ink)}
+  .nav a.on{background:#eef1f4;color:var(--ink);font-weight:600}
+  .nav a.on:before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--ink)}
+  .nav svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .nav .tag{margin-left:auto;font-size:10px;font-weight:600;color:var(--ink3);background:var(--grey-bg);border-radius:10px;padding:2px 7px}
+  .side .foot{padding:14px 22px;border-top:1px solid var(--line2);font-size:12px;color:var(--ink3)}
+  .side .foot b{color:var(--ink2);font-weight:600}
+
+  /* Main */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;gap:16px;padding:20px 32px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .top h1{font-size:20px;font-weight:600;margin:0}
+  .top .meta{font-size:12px;color:var(--ink3);margin-top:3px}
+  .top .sp{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--grey-bg)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+  .spin svg{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .menu-toggle{display:none}
+  .content{padding:24px 32px 48px;max-width:1440px;width:100%}
+
+  .banner{border:1px solid #f6d4a8;background:var(--orange-bg);color:#8a4a00;border-radius:var(--radius);padding:12px 16px;margin-bottom:18px;font-size:13px}
+  .banner.err{border-color:#f3c2bd;background:var(--red-bg);color:#8c1d14}
+
+  /* KPI grid */
+  .sec-title{font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 12px}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:26px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;min-height:132px;position:relative;transition:border-color .15s}
+  .kpi:hover{border-color:#c9ced4}
+  .kpi .lab{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);font-weight:500;line-height:1.3}
+  .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:var(--grey)}
+  .dot.ok{background:var(--green)} .dot.warn{background:var(--orange)} .dot.crit{background:var(--red)} .dot.none{background:var(--grey)}
+  .kpi .val{font-size:30px;font-weight:600;margin:10px 0 4px;letter-spacing:-.01em}
+  .kpi .val small{font-size:16px;font-weight:500;color:var(--ink2);margin-left:2px}
+  .kpi .val.na{font-size:14px;font-weight:500;color:var(--ink3);margin:16px 0 8px}
+  .kpi .sub{font-size:12px;color:var(--ink2);line-height:1.4;flex:1}
+  .kpi .src{font-size:11px;color:var(--ink3);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .info{margin-left:auto;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);color:var(--ink3);font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;position:relative}
+  .info .tip{display:none;position:absolute;right:-6px;top:24px;width:260px;background:#1f2328;color:#fff;font-size:12px;line-height:1.45;font-weight:400;padding:10px 12px;border-radius:8px;z-index:5;text-align:left}
+  .info:hover .tip{display:block}
+
+  /* Panels */
+  .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .panel-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+  .panel-h h2{font-size:15px;font-weight:600;margin:0}
+  .panel-h .count{font-size:12px;color:var(--ink3)}
+  .tabs{display:flex;gap:4px;padding:10px 14px 0;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+  .tabs button{border:0;background:none;padding:8px 10px 10px;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+  .tabs button .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--grey-bg);font-size:11px;color:var(--ink2)}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.t th{text-align:left;font-weight:500;color:var(--ink3);font-size:11.5px;padding:10px 18px;border-bottom:1px solid var(--line2);background:#fbfbfc;white-space:nowrap}
+  table.t td{padding:10px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+  table.t tr:last-child td{border-bottom:0}
+  table.t td.r,table.t th.r{text-align:right}
+  .mono{font-variant-numeric:tabular-nums}
+  .muted{color:var(--ink3)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+  .pill.crit{background:var(--red-bg);color:var(--red)} .pill.warn{background:var(--orange-bg);color:#b35400}
+  .pill.ok{background:var(--green-bg);color:var(--green)} .pill.none{background:var(--grey-bg);color:#5f6368}
+  .scroll{max-height:440px;overflow:auto}
+  .empty{padding:28px 18px;text-align:center;color:var(--ink3);font-size:13px}
+
+  .alerts{padding:8px 0}
+  .alert{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line2);cursor:pointer}
+  .alert:last-child{border-bottom:0}
+  .alert:hover{background:#fbfbfc}
+  .alert .bar{width:3px;border-radius:3px;flex:0 0 3px;background:var(--grey)}
+  .alert.crit .bar{background:var(--red)} .alert.warn .bar{background:var(--orange)} .alert.ok .bar{background:var(--green)}
+  .alert .tt{font-weight:600;font-size:13px;line-height:1.35}
+  .alert .dd{font-size:12px;color:var(--ink2);margin-top:2px}
+  .alert ul{margin:8px 0 0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.6;display:none}
+  .alert.open ul{display:block}
+  .alert .src{font-size:11px;color:var(--ink3);margin-top:6px}
+
+  /* Module page */
+  .mod-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+  .mod-intro{padding:18px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+  .feat{padding:4px 18px 18px;margin:0;list-style:none}
+  .feat li{padding:9px 0;border-bottom:1px solid var(--line2);font-size:13px;display:flex;gap:10px}
+  .feat li:last-child{border-bottom:0}
+  .feat li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line);margin-top:7px;flex:0 0 6px}
+  a.lnk{color:var(--ink);text-decoration:underline;text-decoration-color:#c9ced4;text-underline-offset:2px}
+
+
+  /* Tasks */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line2)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:7px 12px;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--ink);color:#fff}
+  select.in,input.in,textarea.in{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+  textarea.in{height:72px;padding:8px 10px;resize:vertical;width:100%}
+  .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn.pri:hover{background:#000}
+  .btn.danger{color:var(--red);border-color:#f3c2bd}
+  .btn.sm{height:28px;padding:0 10px;font-size:12px;box-shadow:none}
+  .chk{width:18px;height:18px;border:1.5px solid #c9ced4;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:#fff}
+  .chk.on{background:var(--green);border-color:var(--green);color:#fff}
+  tr.done td .tname{text-decoration:line-through;color:var(--ink3)}
+  .stat{height:28px;font-size:12px;border-radius:14px;padding:0 8px;border:1px solid var(--line);background:#fff}
+  .modal-bg{position:fixed;inset:0;background:rgba(15,20,25,.35);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:48px 16px;overflow:auto}
+  .modal{background:#fff;border-radius:12px;width:640px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .modal .mh{padding:16px 20px;border-bottom:1px solid var(--line2);font-weight:600;font-size:15px}
+  .modal .mb{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .modal .mb label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--ink2);font-weight:500}
+  .modal .mb .full{grid-column:1/-1}
+  .modal .mb .in{width:100%}
+  .modal .mf{padding:14px 20px;border-top:1px solid var(--line2);display:flex;gap:10px;justify-content:flex-end}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+
+  /* Skeleton */
+  .sk{background:linear-gradient(90deg,#f1f3f4 0%,#f8f9fa 50%,#f1f3f4 100%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px}
+  @keyframes sh{to{background-position:-200% 0}}
+
+  @media (max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.cols,.mod-grid{grid-template-columns:1fr}}
+  @media (max-width:860px){
+    .side{position:fixed;z-index:20;left:-260px;transition:left .2s;box-shadow:0 0 24px rgba(0,0,0,.12)}
+    .side.open{left:0}
+    .menu-toggle{display:inline-flex}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .top,.content{padding-left:18px;padding-right:18px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">LEKA</div><div class="sub">Product Management Dashboard</div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot" id="foot"></div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <button class="btn menu-toggle" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Menu">☰</button>
+      <div><h1 id="title">Home</h1><div class="meta" id="meta">&nbsp;</div></div>
+      <div class="sp"></div>
+      <button class="btn" id="refresh" onclick="refresh()">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh data
+      </button>
+    </header>
+    <section class="content" id="view"></section>
+  </main>
+</div>
+<div id="modal"></div>
+
+<script>
+var USER = <?!= user ?>;
+var ICON = {
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  psi:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  po:'<path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+  sourcing:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+  perf:'<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>',
+  info:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'
+};
+// The seven permanent menus. "sources" match names from checkSources() on the server.
+var MODULES = [
+  {id:'home', label:'HOME', title:'Home', icon:'home'},
+  {id:'psi', label:'PSI', title:'PSI — Product, Sales & Inventory', icon:'psi', phase:'Fase 3',
+   intro:'Stock, weekly and monthly sales, run rate and stock class for every SKU, with a SKU detail view.',
+   sources:['NEW PSI|PSI 2026','NEW PSI|klas','Master SKU|All Data'],
+   features:['Table: SKU, name, brand, category, stock, weekly/monthly sales, run rate, coverage, status','Stock class: Dead / Slow / Moderate / Fast','Charts: stock vs sales, monthly trend, by SKU / brand / category','Filters: SKU, name, brand, category, warehouse, month, year','Click a SKU to see its full stock and sales history']},
+  {id:'po', label:'PO & ETA', title:'PO & ETA — Purchase Order Tracking', icon:'po', phase:'Fase 4', waiting:true,
+   intro:'Waiting for the PO sheet. Until then, incoming shipments from TGL ETA are shown on Home.',
+   sources:['PO & ETA|','NEW PSI|TGL ETA'],
+   features:['Create / edit PO, upload PO documents to Drive','Status: Draft → PO Confirmed → In Production → Production Completed → In Transit → Arrived → Completed / Delayed','Days remaining to ETA, delayed shipments highlighted','Change history per PO']},
+  {id:'sourcing', label:'SOURCING', title:'Sourcing — Supplier & Product Research', icon:'sourcing', phase:'Fase 4', waiting:true,
+   intro:'Waiting for the sourcing sheet. Supplier prices will stay visible to the Product Team only.',
+   sources:['Sourcing & Supplier|'],
+   features:['Supplier database and quotation history','Quotation comparison per product: price, MOQ, lead time, specs, certification, warranty, terms','Product business analysis template with final recommendation','Negotiation history: initial, negotiated and final price']},
+  {id:'perf', label:'SALES x SERVICE x RETUR x QC GUDANG', title:'Sales × Service × Retur × QC Gudang', icon:'perf', phase:'Fase 3',
+   intro:'Sales from PSI, service and retur cases from Data Service Retur, and warehouse QC by batch, joined on SKU.',
+   sources:['NEW PSI|PSI 2026','Sales x service x retur|Data Service Retur','Sales x service x retur|DASHBOARD'],
+   features:['KPIs: units sold, service cases, retur qty, warehouse defects, service / retur / defect rate','Defect by SKU, batch and (once PO data exists) supplier and PO','Service category distribution, monthly service and retur trend','Pick a SKU to see its full performance history','Clear denominator for every percentage; one case is counted once']},
+  {id:'info', label:'PRODUK INFO & PK', title:'Produk Info & Product Knowledge', icon:'info', phase:'Fase 3',
+   intro:'One page per SKU built from the Product Info sheet, with files from the Drive folder, a design approval checklist and training material.',
+   sources:['Product Info untuk Design|PENDINGAN ','Product Documents (Drive)|'],
+   features:['Product page per SKU: specs, features, USP, how to use, safety, in the box, warranty, photos, manual, video','Design & packaging approval checklist with PIC, date, remarks, file and revision history','Product knowledge: troubleshooting, FAQ, common complaints, training documents and videos','Visibility per department']},
+  {id:'tasks', label:'TRACKING KERJAAN', title:'Tracking Kerjaan — Task Checklist', icon:'tasks', phase:'Fase 3',
+   intro:'A simple task list stored in the dashboard database. Home already counts its pending and overdue tasks.',
+   sources:['Dashboard Database|Tasks / Users / Settings'],
+   features:['Add, edit, delete (with confirmation), mark complete','Categories: Sourcing, Product Research, Negotiation, Purchasing, Product Development, Design Approval, QC, Training, Sales Evaluation, Other','Filters: status, product, category; overdue and upcoming','Views: My Tasks, Pending, Completed']}
+];
+var STATE = {page:'home', home:null, sources:null, tab:'eta', loading:false, tasks:null, tview:'pending', tf:{status:'',category:'',q:''}};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){return n==null?'-':Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function fmtDate(iso){if(!iso)return '';var p=iso.split('-');var m=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+p[1]-1];return (+p[2])+' '+m+' '+p[0];}
+function dayLabel(d){if(d==null)return '';if(d===0)return 'today';if(d>0)return 'in '+d+' d';return (-d)+' d late';}
+
+function renderNav(){
+  document.getElementById('nav').innerHTML = MODULES.map(function(m){
+    return '<a class="'+(STATE.page===m.id?'on':'')+'" onclick="go(\''+m.id+'\')"><svg viewBox="0 0 24 24">'+ICON[m.icon]+'</svg><span>'+esc(m.label)+'</span>'+(m.waiting?'<span class="tag">soon</span>':'')+'</a>';
+  }).join('');
+  document.getElementById('foot').innerHTML = 'Masuk sebagai<br><b>'+esc(USER.email||'—')+'</b> · '+esc(USER.role||'');
+}
+
+function go(id){
+  STATE.page=id; location.hash=id; renderNav();
+  document.getElementById('side').classList.remove('open');
+  var m=MODULES.filter(function(x){return x.id===id;})[0]||MODULES[0];
+  document.getElementById('title').textContent=m.title;
+  if(id==='home'){ renderHome(); if(!STATE.home) loadHome(false); }
+  else if(id==='tasks'){ renderTasks(); if(!STATE.tasks) loadTasks(); }
+  else { renderModule(m); if(!STATE.sources) loadSources(); }
+}
+
+function setBusy(b){
+  STATE.loading=b; var r=document.getElementById('refresh');
+  r.disabled=b; r.classList.toggle('spin',b);
+}
+function refresh(){ if(STATE.page==='home') loadHome(true); else if(STATE.page==='tasks') loadTasks(); else loadSources(); }
+
+function loadHome(force){
+  setBusy(true);
+  if(force){ STATE.home=null; renderHome(); }
+  google.script.run
+    .withSuccessHandler(function(json){ STATE.home=JSON.parse(json); setBusy(false); if(STATE.page==='home') renderHome(); })
+    .withFailureHandler(function(e){ setBusy(false); STATE.home={fatal:String(e&&e.message||e)}; if(STATE.page==='home') renderHome(); })
+    .getHomeData(!!force);
+}
+function loadSources(){
+  if(STATE.srcLoading) return; STATE.srcLoading=true;
+  setBusy(true); STATE.sources=null;
+  if(STATE.page!=='home') renderModule(MODULES.filter(function(x){return x.id===STATE.page;})[0]);
+  google.script.run
+    .withSuccessHandler(function(json){ STATE.srcLoading=false; STATE.sources=JSON.parse(json); setBusy(false); if(STATE.page!=='home') renderModule(MODULES.filter(function(x){return x.id===STATE.page;})[0]); })
+    .withFailureHandler(function(e){ STATE.srcLoading=false; setBusy(false); STATE.sources=[{source:'Server',ok:false,error:String(e&&e.message||e)}]; if(STATE.page!=='home') renderModule(MODULES.filter(function(x){return x.id===STATE.page;})[0]); })
+    .getSourceStatus();
+}
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  var v=document.getElementById('view'), d=STATE.home;
+  var meta=document.getElementById('meta');
+  if(!d){
+    meta.textContent='Memuat data dari Google Sheets…';
+    var sk=''; for(var i=0;i<10;i++) sk+='<div class="kpi" style="cursor:default"><div class="sk" style="height:12px;width:70%"></div><div class="sk" style="height:28px;width:40%;margin:14px 0 10px"></div><div class="sk" style="height:10px;width:85%"></div></div>';
+    v.innerHTML='<div class="sec-title">Ringkasan</div><div class="kpis">'+sk+'</div><div class="cols"><div class="panel"><div class="sk" style="height:300px;margin:18px"></div></div><div class="panel"><div class="sk" style="height:300px;margin:18px"></div></div></div>';
+    return;
+  }
+  if(d.fatal){
+    meta.textContent='';
+    v.innerHTML='<div class="banner err"><b>Data tidak bisa dimuat.</b> '+esc(d.fatal)+'<br><br><button class="btn" onclick="loadHome(true)">Coba lagi</button></div>';
+    return;
+  }
+  meta.textContent='Data per '+d.generatedAt+' WIB · tahun '+d.year+' · dibaca langsung dari Google Sheets';
+  var html='';
+  if(d.errors&&d.errors.length) html+='<div class="banner"><b>Sebagian sumber tidak terbaca</b> — angka terkait ditampilkan sebagai "Data belum tersedia".<br>'+d.errors.map(esc).join('<br>')+'</div>';
+  html+='<div class="sec-title">Ringkasan</div><div class="kpis">'+d.kpis.map(kpiCard).join('')+'</div>';
+  html+='<div class="cols"><div class="panel">'+upcomingPanel(d)+'</div><div class="panel">'+attentionPanel(d)+'</div></div>';
+  v.innerHTML=html;
+}
+
+function kpiCard(k){
+  var val = k.value===null ? '<div class="val na">Data belum tersedia</div>'
+    : '<div class="val mono">'+(k.unit==='%'?String(k.value).replace('.',','):fmt(k.value))+(k.unit?'<small>'+esc(k.unit)+'</small>':'')+'</div>';
+  var tip = (k.definition?esc(k.definition)+'<br><br>':'')+'Sumber: '+esc(k.source||'-');
+  return '<div class="kpi" onclick="go(\''+esc(k.target||'home')+'\')">'+
+    '<div class="lab"><span class="dot '+k.status+'"></span><span>'+esc(k.label)+'</span><span class="info" onclick="event.stopPropagation()">i<span class="tip">'+tip+'</span></span></div>'+
+    val+'<div class="sub">'+esc(k.value===null?'Sumber belum terhubung':k.sub)+'</div>'+
+    '<div class="src" title="'+esc(k.source)+'">'+esc(k.source)+'</div></div>';
+}
+
+function upcomingPanel(d){
+  var u=d.upcoming, tabs=[
+    ['eta','Kedatangan',u.eta],['qc','QC',u.qc],['approvals','Approval',u.approvals],
+    ['training','Training',u.training],['tasks','Tugas',u.tasks]];
+  var h='<div class="panel-h"><h2>Upcoming Activities</h2></div><div class="tabs">'+tabs.map(function(t){
+    return '<button class="'+(STATE.tab===t[0]?'on':'')+'" onclick="STATE.tab=\''+t[0]+'\';renderHome()">'+t[1]+'<span class="n">'+(t[2]?t[2].length:'–')+'</span></button>';
+  }).join('')+'</div><div class="scroll">';
+  var list=u[STATE.tab];
+  if(list===null||list===undefined){
+    var why={training:'Belum ada sumber jadwal training. Akan tersedia di modul Produk Info & PK.',tasks:'Database belum dibuat — jalankan setup().'}[STATE.tab]||'Sumber belum terhubung.';
+    return h+'<div class="empty">Data belum tersedia<br><span style="font-size:12px">'+esc(why)+'</span></div></div>';
+  }
+  if(!list.length) return h+'<div class="empty">'+({tasks:'Belum ada tugas dengan deadline dalam waktu dekat.',approvals:'Semua item design sudah SELESAI.'}[STATE.tab]||'Tidak ada aktivitas dalam periode ini.')+'</div></div>';
+  if(STATE.tab==='eta') h+=tbl(['SKU','Barang','Qty','ETA',''],list.map(function(r){
+    return ['<b style="white-space:nowrap">'+esc(r.sku)+'</b>','<span class="muted">'+esc(r.name||'')+'</span>','<span class="mono">'+fmt(r.qty)+'</span>',
+      '<span style="white-space:nowrap">'+(r.approx?'± ':'')+fmtDate(r.date)+'</span><div class="muted" style="font-size:11px">'+esc(r.etaText)+'</div>','<span class="pill '+(r.days<=7?'warn':'none')+'">'+dayLabel(r.days)+'</span>'];}),[2]);
+  if(STATE.tab==='qc') h+=tbl(['SKU','Batch','Belum dicek','Masuk','Target QC',''],list.map(function(r){
+    return ['<b style="white-space:nowrap">'+esc(r.sku)+'</b>',esc(r.batch||'-'),'<span class="mono">'+fmt(r.remaining)+'</span>',fmtDate(r.dateIn),fmtDate(r.target),
+      r.days==null?'':'<span class="pill '+(r.days<0?'crit':r.days<=7?'warn':'none')+'">'+dayLabel(r.days)+'</span>'];}),[2]);
+  if(STATE.tab==='approvals') h+=tbl(['Produk','Item belum selesai','Tim'],list.map(function(g){
+    return ['<b>'+esc(g.product)+'</b><div class="muted">'+esc(g.brand)+'</div>',esc(g.items.join(', ')),esc(g.teams.join(', '))];}),[]);
+  if(STATE.tab==='tasks') h+=tbl(['Tugas','SKU','PIC','Deadline',''],list.map(function(t){
+    return ['<b>'+esc(t.name)+'</b>',esc(t.sku),esc(t.pic),fmtDate(t.deadline),'<span class="pill '+(t.days<0?'crit':t.days<=2?'warn':'none')+'">'+dayLabel(t.days)+'</span>'];}),[]);
+  return h+'</div>';
+}
+function tbl(head,rows,right){
+  right=right||[];
+  return '<table class="t"><thead><tr>'+head.map(function(x,i){return '<th class="'+(right.indexOf(i)>=0?'r':'')+'">'+x+'</th>';}).join('')+'</tr></thead><tbody>'+
+    rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td class="'+(right.indexOf(i)>=0?'r':'')+'">'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+}
+
+function attentionPanel(d){
+  var a=d.attention, real=a.filter(function(x){return x.level!=='none';}).length;
+  var h='<div class="panel-h"><h2>Attention Required</h2><span class="count">'+real+' perlu ditindaklanjuti</span></div><div class="alerts scroll">';
+  if(!a.length) return h+'<div class="empty">Tidak ada yang perlu perhatian. 👍</div></div>';
+  h+=a.map(function(x,i){
+    var lv=x.level==='crit'?'Kritis':x.level==='warn'?'Perhatian':'Tanpa data';
+    return '<div class="alert '+x.level+'" onclick="this.classList.toggle(\'open\')"><div class="bar"></div><div style="flex:1;min-width:0">'+
+      '<div style="display:flex;gap:8px;align-items:flex-start"><div class="tt" style="flex:1">'+esc(x.title)+'</div><span class="pill '+x.level+'">'+lv+'</span></div>'+
+      (x.detail?'<div class="dd">'+esc(x.detail)+'</div>':'')+
+      (x.items.length?'<ul>'+x.items.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+(x.more?'<li class="muted">+'+x.more+' lainnya</li>':'')+'</ul>':'')+
+      '<div class="src">'+esc(x.source)+(x.items.length?' · klik untuk detail':'')+'</div></div></div>';
+  }).join('');
+  return h+'</div>';
+}
+
+
+/* ---------- TRACKING KERJAAN ---------- */
+function loadTasks(){
+  setBusy(true);
+  google.script.run
+    .withSuccessHandler(function(json){ STATE.tasks=JSON.parse(json); setBusy(false); STATE.home=null; if(STATE.page==='tasks') renderTasks(); })
+    .withFailureHandler(function(e){ setBusy(false); STATE.tasks={fatal:String(e&&e.message||e)}; if(STATE.page==='tasks') renderTasks(); })
+    .getTasks();
+}
+function taskDays(t,today){ if(!t.deadline||!/^\d{4}-\d{2}-\d{2}$/.test(t.deadline))return null; return Math.round((Date.parse(t.deadline)-Date.parse(today))/864e5); }
+function isDone(t){ return /^completed$/i.test(t.status); }
+function isMine(t,me){ var p=(t.pic||'').toLowerCase(); if(!p) return false;
+  return (me.name&&p.indexOf(me.name.toLowerCase())>=0)||(me.email&&p.indexOf(me.email.toLowerCase().split('@')[0])>=0); }
+
+function renderTasks(){
+  var v=document.getElementById('view'), D=STATE.tasks, meta=document.getElementById('meta');
+  if(!D){ meta.textContent='Memuat tugas…'; v.innerHTML='<div class="panel"><div class="sk" style="height:260px;margin:18px"></div></div>'; return; }
+  if(D.fatal){ meta.textContent=''; v.innerHTML='<div class="banner err"><b>Tugas tidak bisa dimuat.</b> '+esc(D.fatal)+'<br><br><button class="btn" onclick="loadTasks()">Coba lagi</button></div>'; return; }
+  meta.innerHTML='Tersimpan di <a class="lnk" target="_blank" href="'+esc(D.sheetUrl)+'">LEKA Dashboard — Database › Tasks</a>';
+  var all=D.tasks, today=D.today;
+  var open=all.filter(function(t){return !isDone(t);});
+  var overdue=open.filter(function(t){var d=taskDays(t,today);return d!==null&&d<0;});
+  var soon=open.filter(function(t){var d=taskDays(t,today);return d!==null&&d>=0&&d<=7;});
+  var mine=all.filter(function(t){return isMine(t,D.me);});
+  var views={pending:['Pending',open],mine:['My Tasks',mine],done:['Completed',all.filter(isDone)],all:['Semua',all],overdue:['Overdue',overdue]};
+  var list=(views[STATE.tview]||views.pending)[1].filter(function(t){
+    var f=STATE.tf, q=f.q.toLowerCase();
+    return (!f.status||t.status===f.status)&&(!f.category||t.category===f.category)&&
+      (!q||(t.name+' '+t.sku+' '+t.pic+' '+t.description).toLowerCase().indexOf(q)>=0);
+  }).sort(function(a,b){ var da=taskDays(a,today),db=taskDays(b,today); if(isDone(a)!==isDone(b))return isDone(a)?1:-1;
+    return (da===null?9999:da)-(db===null?9999:db); });
+
+  var h='<div class="chips">'+
+    '<span class="pill none">'+open.length+' belum selesai</span>'+
+    '<span class="pill '+(overdue.length?'crit':'ok')+'" style="cursor:pointer" onclick="STATE.tview=\'overdue\';renderTasks()">'+overdue.length+' overdue</span>'+
+    '<span class="pill '+(soon.length?'warn':'none')+'">'+soon.length+' deadline ≤ 7 hari</span></div>';
+  h+='<div class="panel"><div class="toolbar"><div class="seg">'+['pending','mine','done','all'].map(function(k){
+      return '<button class="'+(STATE.tview===k?'on':'')+'" onclick="STATE.tview=\''+k+'\';renderTasks()">'+views[k][0]+' ('+views[k][1].length+')</button>';}).join('')+
+    (STATE.tview==='overdue'?'<button class="on">Overdue ('+overdue.length+')</button>':'')+'</div>'+
+    '<select class="in" onchange="STATE.tf.status=this.value;renderTasks()"><option value="">Semua status</option>'+D.statuses.map(function(x){return '<option'+(STATE.tf.status===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>'+
+    '<select class="in" onchange="STATE.tf.category=this.value;renderTasks()"><option value="">Semua kategori</option>'+D.categories.map(function(x){return '<option'+(STATE.tf.category===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>'+
+    '<input class="in" id="tq" placeholder="Cari tugas / SKU / PIC" value="'+esc(STATE.tf.q)+'" oninput="STATE.tf.q=this.value;clearTimeout(window._tq);window._tq=setTimeout(function(){renderTasks();var e=document.getElementById(\'tq\');e.focus();e.setSelectionRange(e.value.length,e.value.length);},250)" style="width:220px">'+
+    '<div class="sp" style="flex:1"></div><button class="btn pri" onclick="openTask()">+ Add Task</button></div>';
+  if(!list.length){
+    h+='<div class="empty">'+(all.length?'Tidak ada tugas di tampilan ini.':'Belum ada tugas. Klik <b>+ Add Task</b> untuk menambah.')+
+      (STATE.tview==='mine'?'<br><span style="font-size:12px">"My Tasks" = kolom PIC berisi nama "'+esc(D.me.name||'-')+'".</span>':'')+'</div></div>';
+    v.innerHTML=h; return;
+  }
+  h+='<div style="overflow:auto"><table class="t"><thead><tr><th style="width:36px"></th><th>Tugas</th><th>SKU</th><th>Kategori</th><th>PIC</th><th>Deadline</th><th>Prioritas</th><th>Status</th><th></th></tr></thead><tbody>'+
+    list.map(function(t){
+      var d=taskDays(t,today), done=isDone(t);
+      var dl=t.deadline?fmtDate(t.deadline)+(done||d===null?'':' <span class="pill '+(d<0?'crit':d<=2?'warn':'none')+'">'+dayLabel(d)+'</span>'):'<span class="muted">-</span>';
+      var pr=t.priority?'<span class="pill '+(t.priority==='High'?'crit':t.priority==='Medium'?'warn':'none')+'">'+esc(t.priority)+'</span>':'';
+      return '<tr class="'+(done?'done':'')+'">'+
+        '<td><span class="chk '+(done?'on':'')+'" title="'+(done?'Buka lagi':'Tandai selesai')+'" onclick="toggleDone(\''+esc(t.id)+'\','+done+')">'+(done?'✓':'')+'</span></td>'+
+        '<td><div class="tname" style="font-weight:600">'+esc(t.name)+'</div>'+(t.description?'<div class="muted" style="font-size:12px;margin-top:2px">'+esc(t.description)+'</div>':'')+
+          (t.attachment?'<div style="margin-top:4px"><a class="lnk" target="_blank" href="'+esc(t.attachment)+'" style="font-size:12px">Lampiran ↗</a></div>':'')+'</td>'+
+        '<td style="white-space:nowrap">'+esc(t.sku)+'</td><td>'+esc(t.category)+'</td><td>'+esc(t.pic)+'</td>'+
+        '<td style="white-space:nowrap">'+dl+'</td><td>'+pr+'</td>'+
+        '<td><select class="stat" onchange="changeStatus(\''+esc(t.id)+'\',this.value)">'+
+          (D.statuses.indexOf(t.status)<0?'<option selected>'+esc(t.status)+'</option>':'')+
+          D.statuses.map(function(x){return '<option'+(t.status===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></td>'+
+        '<td style="white-space:nowrap"><button class="btn sm" onclick="openTask(\''+esc(t.id)+'\')">Edit</button> '+
+          '<button class="btn sm danger" onclick="askDelete(\''+esc(t.id)+'\')">Hapus</button></td></tr>';
+    }).join('')+'</tbody></table></div></div>';
+  v.innerHTML=h;
+}
+function findTask(id){ return (STATE.tasks.tasks||[]).filter(function(t){return t.id===id;})[0]; }
+function opts(list,val,blank){ return (blank?'<option value="">-</option>':'')+(val&&list.indexOf(val)<0?'<option selected>'+esc(val)+'</option>':'')+
+  list.map(function(x){return '<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>';}).join(''); }
+function openTask(id){
+  var D=STATE.tasks, t=id?findTask(id):{status:'Not Started',pic:D.me.name||''};
+  document.getElementById('modal').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
+    '<div class="mh">'+(id?'Edit tugas':'Tugas baru')+'</div><div class="mb">'+
+    '<label class="full">Task Name *<input class="in" id="f_name" value="'+esc(t.name||'')+'"></label>'+
+    '<label>Related SKU<input class="in" id="f_sku" value="'+esc(t.sku||'')+'" placeholder="mis. AP8000"></label>'+
+    '<label>Category<select class="in" id="f_category">'+opts(D.categories,t.category,true)+'</select></label>'+
+    '<label class="full">Description<textarea class="in" id="f_description">'+esc(t.description||'')+'</textarea></label>'+
+    '<label>PIC<input class="in" id="f_pic" value="'+esc(t.pic||'')+'"></label>'+
+    '<label>Deadline<input class="in" type="date" id="f_deadline" value="'+esc(/^\d{4}-\d{2}-\d{2}$/.test(t.deadline||'')?t.deadline:'')+'"></label>'+
+    '<label>Priority<select class="in" id="f_priority">'+opts(D.priorities,t.priority,true)+'</select></label>'+
+    '<label>Status<select class="in" id="f_status">'+opts(D.statuses,t.status,false)+'</select></label>'+
+    '<label class="full">Remarks<textarea class="in" id="f_remarks">'+esc(t.remarks||'')+'</textarea></label>'+
+    '<label class="full">Attachment (link Google Drive)<input class="in" id="f_attachment" value="'+esc(t.attachment||'')+'" placeholder="https://drive.google.com/..."></label>'+
+    '<div class="full muted" id="f_err" style="color:var(--red)"></div>'+
+    '</div><div class="mf"><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="f_save" onclick="submitTask(\''+esc(id||'')+'\')">Simpan</button></div></div></div>';
+  document.getElementById('f_name').focus();
+}
+function closeModal(){ document.getElementById('modal').innerHTML=''; }
+function submitTask(id){
+  var g=function(k){return document.getElementById('f_'+k).value.trim();};
+  var t={id:id||'',name:g('name'),sku:g('sku'),category:g('category'),description:g('description'),pic:g('pic'),
+    deadline:g('deadline'),priority:g('priority'),status:g('status'),remarks:g('remarks'),attachment:g('attachment')};
+  if(!t.name){ document.getElementById('f_err').textContent='Task Name wajib diisi.'; return; }
+  var b=document.getElementById('f_save'); b.disabled=true; b.textContent='Menyimpan…';
+  google.script.run.withSuccessHandler(function(){ closeModal(); loadTasks(); })
+    .withFailureHandler(function(e){ b.disabled=false; b.textContent='Simpan'; document.getElementById('f_err').textContent=String(e&&e.message||e); })
+    .saveTask(t);
+}
+function changeStatus(id,status){
+  var t=findTask(id); if(t) t.status=status; renderTasks();
+  google.script.run.withSuccessHandler(function(){ STATE.home=null; })
+    .withFailureHandler(function(e){ alertBox(String(e&&e.message||e)); loadTasks(); }).setTaskStatus(id,status);
+}
+function toggleDone(id,done){ changeStatus(id, done?'In Progress':'Completed'); }
+function askDelete(id){
+  var t=findTask(id);
+  document.getElementById('modal').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:440px">'+
+    '<div class="mh">Hapus tugas?</div><div style="padding:18px 20px;font-size:13.5px;line-height:1.5">"<b>'+esc(t?t.name:id)+'</b>" akan dihapus permanen dari sheet Tasks. Tindakan ini tidak bisa dibatalkan.</div>'+
+    '<div class="mf"><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" style="background:var(--red);border-color:var(--red)" id="d_ok" onclick="doDelete(\''+esc(id)+'\')">Hapus</button></div></div></div>';
+}
+function doDelete(id){
+  var b=document.getElementById('d_ok'); b.disabled=true; b.textContent='Menghapus…';
+  google.script.run.withSuccessHandler(function(){ closeModal(); loadTasks(); })
+    .withFailureHandler(function(e){ closeModal(); alertBox(String(e&&e.message||e)); }).deleteTask(id);
+}
+function alertBox(msg){
+  document.getElementById('modal').innerHTML='<div class="modal-bg"><div class="modal" style="width:420px"><div class="mh">Gagal</div><div style="padding:18px 20px;font-size:13px">'+esc(msg)+'</div><div class="mf"><button class="btn" onclick="closeModal()">OK</button></div></div></div>';
+}
+
+/* ---------- MODULE PAGES ---------- */
+function renderModule(m){
+  var v=document.getElementById('view');
+  document.getElementById('meta').textContent=m.waiting?'Menunggu integrasi sumber data':'Dibangun di '+m.phase+' · sumber data sudah dicek di bawah';
+  var srcRows;
+  if(!STATE.sources) srcRows='<div class="sk" style="height:120px;margin:18px"></div>';
+  else{
+    var rows=m.sources.map(function(k){
+      var p=k.split('|');
+      var s=STATE.sources.filter(function(x){return x.source===p[0]&&x.tab===p[1];})[0]||STATE.sources.filter(function(x){return x.source===p[0];})[0];
+      if(!s) return '<tr><td><b>'+esc(p[0])+'</b><div class="muted">'+esc(p[1])+'</div></td><td><span class="pill none">Tidak dicek</span></td></tr>';
+      var st=s.ok?'<span class="pill ok">Terhubung</span>':s.pending?'<span class="pill none">Menunggu sumber</span>':'<span class="pill crit">Gagal dibaca</span>';
+      return '<tr><td><b>'+(s.url?'<a class="lnk" href="'+esc(s.url)+'" target="_blank">'+esc(s.source)+'</a>':esc(s.source))+'</b><div class="muted">'+esc(s.tab||'')+(s.rows?' · '+fmt(s.rows)+' baris':'')+'</div>'+(s.ok?'':'<div class="muted">'+esc(s.error||'')+'</div>')+'</td><td class="r">'+st+'</td></tr>';
+    }).join('');
+    srcRows='<table class="t"><tbody>'+rows+'</tbody></table>';
+  }
+  v.innerHTML=(m.waiting?'<div class="banner"><b>Menunggu integrasi.</b> Struktur modul sudah disiapkan; tidak ada data contoh yang ditampilkan.</div>':'')+
+   '<div class="mod-grid"><div class="panel"><div class="panel-h"><h2>Isi modul</h2><span class="pill none">'+esc(m.phase)+'</span></div>'+
+   '<div class="mod-intro">'+esc(m.intro)+'</div><ul class="feat">'+m.features.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul></div>'+
+   '<div class="panel"><div class="panel-h"><h2>Sumber data</h2></div>'+srcRows+'</div></div>';
+}
+
+window.addEventListener('load',function(){
+  var h=(location.hash||'').replace('#','');
+  go(MODULES.some(function(m){return m.id===h;})?h:'home');
+});
+</script>
+</body>
+</html>
